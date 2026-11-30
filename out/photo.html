@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#14081f" />
+  <title>รูปของคุณ — Ghost Carnival Photobooth</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, 'Segoe UI', 'Leelawadee UI', 'Noto Sans Thai', Tahoma, sans-serif;
+      color: #fbf3ff;
+      background: radial-gradient(800px 500px at 10% -10%, #5a1a7a 0%, transparent 60%),
+        radial-gradient(700px 500px at 110% 20%, #7a1238 0%, transparent 55%), #14081f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      text-align: center;
+    }
+    .eyebrow { margin: 0; color: #e8b84a; letter-spacing: 4px; font-size: 13px; font-weight: 600; }
+    h1 { margin: 4px 0 2px; font-size: 26px; color: #fff3d1; text-shadow: 0 0 14px rgba(255, 190, 90, 0.5); }
+    .tagline { margin: 0 0 18px; color: #d3bce6; font-size: 13px; letter-spacing: 2px; }
+    img.photo {
+      display: block;
+      width: min(420px, 100%);
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 14px 34px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #2a0f2e;
+      background: linear-gradient(135deg, #ffe08a, #e8b84a 50%, #c98a2c);
+      box-shadow: 0 8px 24px rgba(232, 184, 74, 0.35);
+    }
+    .hint { margin-top: 14px; color: #d3bce6; font-size: 14px; max-width: 420px; }
+    .msg { margin-top: 40px; color: #ffc9c9; font-size: 16px; max-width: 420px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <p class="eyebrow">✦ GHOST CARNIVAL ✦</p>
+  <h1>รูปของคุณมาแล้ว 👻</h1>
+  <p class="tagline">SEAGATE RISE TOGETHER</p>
+
+  <img class="photo" id="photo" alt="รูปจาก Photobooth" hidden />
+  <a class="btn" id="dl" hidden>⬇ บันทึกรูป</a>
+  <p class="hint" id="hint" hidden>iPhone: กดค้างที่รูป แล้วเลือก “บันทึกลงในแอปรูปภาพ” (Save to Photos)</p>
+  <p class="msg" id="msg" hidden></p>
+
+  <script>
+    (function () {
+      var id = new URLSearchParams(location.search).get('id') || '';
+      var msg = document.getElementById('msg');
+      function fail(text) { msg.textContent = text; msg.hidden = false; }
+      if (!/^[a-f0-9]{32}$/.test(id)) return fail('ลิงก์ไม่ถูกต้อง');
+
+      var src = 'photos/' + id + '.jpg';
+      var img = document.getElementById('photo');
+      var dl = document.getElementById('dl');
+      img.onload = function () {
+        img.hidden = false;
+        dl.href = src;
+        dl.download = 'photobooth-' + id.slice(0, 8) + '.jpg';
+        dl.hidden = false;
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('hint').hidden = false;
+      };
+      img.onerror = function () { fail('ไม่พบรูปนี้ — อาจหมดอายุแล้ว (เก็บไว้ 7 วัน)'); };
+      img.src = src;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+xcopy C:\REACT_PROGRAMING\PHOTOBOOTH\out \\tep-me-fcs\PHOTOBOOTH /E /Y
