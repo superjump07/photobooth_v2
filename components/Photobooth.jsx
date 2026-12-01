@@ -8,7 +8,7 @@ import QrCode from '@/components/QrCode';
 import { renderVideo, startClip, videoSupported } from '@/lib/video';
 
 const TOTAL_SHOTS = 4;
-const COUNTDOWN_SEC = 3;
+const COUNTDOWN_SEC = 5;
 const EDIT_SECONDS = 90; // time allowed for stickers / frame after shooting
 // relative paths: resolved against the page URL, so they work at the site root or in a subfolder (e.g. /PHOTOBOOTH/)
 const LOGO_SRC = 'brand/logo.png';
@@ -447,12 +447,14 @@ export default function Photobooth({ fontFamily }) {
       if (clips.some((c) => !c)) return null;
       const overlay = document.createElement('canvas');
       composeStrip(overlay, { shots: [], frame, filter: 'none', layout, caption, date: dateText, fontFamily, logo, holes: true });
-      await drawStickers(overlay);
+      // stickers are for the photo only — the video shows the frame and clips without them
+      const still = document.createElement('canvas');
+      composeStrip(still, { shots, frame, filter: filter.css, layout, caption, date: dateText, fontFamily, logo });
       return renderVideo({
         clips,
         layout,
         overlay,
-        still: finalCanvasRef.current,
+        still,
         filterCss: filter.css,
         mirror: clipMirrorRef.current,
         maxClipSec: COUNTDOWN_SEC + 1,
