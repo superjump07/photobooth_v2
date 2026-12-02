@@ -210,25 +210,39 @@ button {
   background: #000;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
-/* camera + live frame preview side by side */
+/* setup / shooting: the live frame preview is the main view */
 .shoot-area {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
   width: 100%;
-  align-items: start;
-}
-.shoot-area.grid {
-  grid-template-columns: minmax(0, 1fr) 300px;
 }
 .shoot-area.hidden {
   display: none;
 }
-.cam-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
+/* camera still plays (photos and clips are taken from it) but isn't shown once ready */
+.camera.offscreen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+/* same width as the edit board and the finished image */
+.preview-wrap {
+  width: min(780px, 100%);
+}
+.preview-wrap.strip {
+  width: min(380px, 100%);
+}
+.live-preview .shot-label,
+.live-preview .countdown,
+.live-preview .flash {
+  z-index: 2;
 }
 .preview-label {
   margin: 0 0 6px;
@@ -274,16 +288,6 @@ button {
   height: 100%;
   pointer-events: none;
   z-index: 1;
-}
-@media (max-width: 700px) {
-  .shoot-area,
-  .shoot-area.grid {
-    grid-template-columns: 1fr;
-  }
-  .shoot-area.strip .preview-wrap {
-    width: min(200px, 60%);
-    margin: 0 auto;
-  }
 }
 
 /* 90-second editing timer */

@@ -612,47 +612,27 @@ export default function Photobooth({ fontFamily }) {
       <div className="layout">
         <section className="stage">
           <div className={`shoot-area ${layout} ${isShooting ? '' : 'hidden'}`}>
-            <div className="cam-col">
-              {/* camera view: kept mounted so the stream survives phase changes */}
-              <div className="camera">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  style={{ filter: filter.css, transform: mirror ? 'scaleX(-1)' : 'none' }}
-                />
-                {camState === 'loading' && <div className="cam-msg">กำลังเปิดกล้อง…</div>}
-                {camState === 'error' && (
-                  <div className="cam-msg error">
-                    <p>{camError}</p>
-                    <button className="btn" onClick={startCamera}>ลองอีกครั้ง</button>
-                  </div>
-                )}
-                {phase === 'shooting' && (
-                  <>
-                    <div className="shot-label">รูปที่ {shotIndex + 1} / {TOTAL_SHOTS}</div>
-                    {countdown > 0 && (
-                      <div key={`${shotIndex}-${countdown}`} className="countdown">
-                        {countdown}
-                      </div>
-                    )}
-                  </>
-                )}
-                {flashKey > 0 && <div key={flashKey} className="flash" />}
-              </div>
-              <div className="actions">
-                {phase === 'setup' ? (
-                  <button className="btn primary big" onClick={startSession} disabled={camState !== 'ready'}>
-                    เริ่มถ่ายรูป
-                  </button>
-                ) : (
-                  <button className="btn danger" onClick={cancelSession}>ยกเลิก</button>
-                )}
-              </div>
+            {/* camera: kept mounted (photos are grabbed from this <video>); the live frame preview below
+                is the main view, so this box is only visible while the camera is loading or has an error */}
+            <div className={`camera ${camState === 'ready' ? 'offscreen' : ''}`}>
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                style={{ filter: filter.css, transform: mirror ? 'scaleX(-1)' : 'none' }}
+              />
+              {camState === 'loading' && <div className="cam-msg">กำลังเปิดกล้อง…</div>}
+              {camState === 'error' && (
+                <div className="cam-msg error">
+                  <p>{camError}</p>
+                  <button className="btn" onClick={startCamera}>ลองอีกครั้ง</button>
+                </div>
+              )}
             </div>
 
-            {/* live preview of the chosen frame: live camera in empty slots, captured shots in filled ones */}
-            <div className="preview-wrap">
+            {/* live preview of the chosen frame: live camera in empty slots, captured shots in filled ones.
+                Same width as the edit / finished image. */}
+            <div className={`preview-wrap ${layout}`}>
               <p className="preview-label">ตัวอย่างกรอบ · <b>{frame.name}</b></p>
               <div className={`live-preview ${layout}`} style={{ aspectRatio: `${L.W} / ${L.H}` }}>
                 {L.rects.map((r, i) => (
@@ -681,7 +661,28 @@ export default function Photobooth({ fontFamily }) {
                   </div>
                 ))}
                 <canvas ref={previewRef} className="pv-frame" />
+                {phase === 'shooting' && (
+                  <>
+                    <div className="shot-label">รูปที่ {shotIndex + 1} / {TOTAL_SHOTS}</div>
+                    {countdown > 0 && (
+                      <div key={`${shotIndex}-${countdown}`} className="countdown">
+                        {countdown}
+                      </div>
+                    )}
+                  </>
+                )}
+                {flashKey > 0 && <div key={flashKey} className="flash" />}
               </div>
+            </div>
+
+            <div className="actions">
+              {phase === 'setup' ? (
+                <button className="btn primary big" onClick={startSession} disabled={camState !== 'ready'}>
+                  เริ่มถ่ายรูป
+                </button>
+              ) : (
+                <button className="btn danger" onClick={cancelSession}>ยกเลิก</button>
+              )}
             </div>
           </div>
 
